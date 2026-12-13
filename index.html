@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Osmose · MG Possible Lab</title>
+<meta name="description" content="Interaktive Osmose-Simulation: Wasser, Zucker, Aquaporine und eine teildurchlässige Membran. Läuft komplett im Browser.">
+<style>
+:root{font-family:'Segoe UI',Arial,sans-serif;color:#edf1ed;background:#0c151c;--bg:#0c151c;--line:rgba(219,232,234,.1);--muted:#91a3ad;--teal:#67d4cb;--gold:#efc16f;--water:#72bfff;--mono:'Cascadia Code','SFMono-Regular',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{min-width:320px;background:var(--bg)}
+body{margin:0;min-height:100vh}
+button,input,select{font:inherit;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+h1,h2,h3,p{margin-top:0}
+.app-shell{min-height:100vh;background:radial-gradient(ellipse at 13% 2%,rgba(61,123,124,.13),transparent 34%),radial-gradient(ellipse at 90% 31%,rgba(134,106,63,.08),transparent 29%),var(--bg)}
+.topbar{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(34px,calc((100vw - 1500px)/2));background:rgba(9,17,23,.76);backdrop-filter:blur(18px)}
+.brand-lockup,.brand-mark,.topbar-chip{display:flex;align-items:center}
+.brand-lockup{gap:12px}
+.brand-mark{width:45px;height:45px;flex:0 0 45px}
+.brand-mark svg{display:block;width:100%;height:100%}
+.brand-name{font:700 13px 'Segoe UI',Arial,sans-serif;letter-spacing:.55px;color:#eaf1ef}
+.brand-subtitle{margin-top:3px;color:#8aa3a9;font-size:10px;letter-spacing:.55px}
+.topbar-chip{gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:20px;color:#93a5ad;font-size:11px}
+.topbar-chip i{display:inline-block;width:6px;height:6px;border-radius:100%;background:#6bd7be;box-shadow:0 0 12px rgba(107,215,190,.6)}
+.page-content{max-width:1500px;margin:0 auto;padding:43px 34px 28px}
+.intro-row{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(350px,.82fr);align-items:end;gap:17px;margin-bottom:34px}
+.eyebrow,.panel-kicker{font:10px var(--mono);color:#81969f;letter-spacing:1.45px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.eyebrow span{color:var(--teal)}
+h1{margin-bottom:13px;color:#edf2ee;font:700 clamp(34px,4vw,54px)/1.04 'Segoe UI',Arial,sans-serif;letter-spacing:-2.3px}
+h1 em{color:#81d3ca;font-style:normal}
+.intro-copy{max-width:620px;margin:0;color:#9badb4;font-size:14px;line-height:1.65}
+.conditions-card{padding:16px 19px 14px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,rgba(27,44,52,.9),rgba(17,31,39,.86))}
+.conditions-heading{margin-bottom:14px;color:#8fa2a9;font:9px var(--mono);letter-spacing:1.35px}
+.conditions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.conditions-grid div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.conditions-grid span{color:#8497a0;font-size:9px}
+.conditions-grid strong{color:#e1eae6;font-size:11px;font-weight:600;white-space:nowrap}
+.conditions-grid .big strong{color:var(--water);font:500 26px/1 var(--mono);letter-spacing:-1px}
+.conditions-note{margin-top:13px;border-top:1px solid var(--line);padding-top:11px;color:#82979d;font-size:10px}
+.experiment-grid{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(350px,.82fr);gap:17px;align-items:stretch}
+.panel{border:1px solid var(--line);border-radius:14px;background:linear-gradient(155deg,rgba(22,36,45,.96),rgba(17,29,37,.98));box-shadow:0 15px 44px rgba(0,0,0,.13)}
+.viewer-card{min-width:0;padding:19px 20px 16px;display:flex;flex-direction:column}
+.panel-heading h2,.control-topline h2{margin:5px 0 0;color:#eaf0eb;font:600 18px 'Segoe UI',Arial,sans-serif;letter-spacing:-.45px}
+.panel-kicker{font-size:9px;letter-spacing:1.25px}
+.viewer-shell{position:relative;margin-top:17px;overflow:hidden;min-height:385px;height:clamp(370px,40vw,520px);border:1px solid rgba(155,186,194,.1);border-radius:10px;background:radial-gradient(ellipse at 50% 42%,rgba(55,91,98,.24),rgba(11,20,27,.92) 71%)}
+#sim{position:absolute;inset:0;width:100%;height:100%;display:block}
+.viewer-toolbar{position:absolute;left:13px;bottom:13px;display:flex;align-items:center;gap:10px;padding:6px 9px 6px 6px;border:1px solid rgba(190,212,211,.13);border-radius:8px;background:rgba(8,16,22,.69);backdrop-filter:blur(8px)}
+.viewer-toolbar button{min-width:70px;height:30px;padding:0 10px;border:1px solid rgba(103,212,203,.3);border-radius:6px;background:rgba(103,212,203,.13);color:#a7e8df;font-size:10px;font-weight:700;cursor:pointer}
+.viewer-toolbar span{color:#9eb0b4;font-size:9px}
+.viewer-badge{position:absolute;right:13px;bottom:14px;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:20px;border:1px solid rgba(184,207,207,.12);background:rgba(8,16,22,.69);color:#9eb0b4;font:9px var(--mono)}
+.legend-row{display:flex;flex-wrap:wrap;gap:15px;padding:14px 2px 11px;color:#a8b7ba;font-size:10px}
+.legend-row span{display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:2px;display:inline-block}
+.dot.water{background:var(--water);border-radius:50%;box-shadow:0 0 7px rgba(114,191,255,.45)}
+.dot.sugar{background:#f4bf64;border-radius:50%;box-shadow:0 0 7px rgba(244,191,100,.4)}
+.dot.pore{background:#55d6d2}
+.dot.lipid{background:#c7d1d8}
+.viewer-options{display:flex;align-items:center;flex-wrap:wrap;gap:12px 15px;border-top:1px solid var(--line);padding-top:12px}
+.switch-label{display:flex;align-items:center;gap:6px;color:#9bacb2;font-size:10px;cursor:pointer}
+.switch-label input{width:13px;height:13px;margin:0;accent-color:#69cfc7}
+.analysis-column{display:flex;flex-direction:column;gap:13px;min-width:0}
+.state-card,.metrics-card,.chart-card{padding:17px 18px}
+.state-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+.state-title-row h2{margin:0;color:#edf2ed;font:600 18px 'Segoe UI',Arial,sans-serif;letter-spacing:-.5px}
+.status-pill{display:inline-flex;padding:5px 8px;border-radius:20px;white-space:nowrap;font:8px var(--mono);letter-spacing:.45px}
+.status-cool{color:#80d6ca;background:rgba(103,212,203,.1)}
+.status-mid{color:#ebc57b;background:rgba(235,197,123,.11)}
+.status-warm{color:#e7a080;background:rgba(231,160,128,.11)}
+.state-explanation{min-height:50px;margin:10px 0 15px;color:#9babb1;font-size:11px;line-height:1.55}
+.state-stat{display:flex;justify-content:space-between;gap:12px;color:#8fa2aa;font-size:10px}
+.state-stat strong{color:#dce7e2;font:500 11px var(--mono)}
+.track{height:4px;overflow:hidden;background:rgba(208,225,226,.09);border-radius:10px}
+.track span{display:block;height:100%;border-radius:inherit;transition:width .18s ease}
+.state-track{height:5px;margin-top:8px}
+.state-track span{background:linear-gradient(90deg,#e7a06e,#65d1c9)}
+.state-track-labels{display:flex;justify-content:space-between;margin-top:6px;color:#70848c;font:8px var(--mono)}
+.panel-heading.compact h2{font-size:15px}
+.metric-row{margin-top:13px}
+.metric-row-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;color:#a8b6b9;font-size:10px}
+.metric-row-top strong{color:#dce7e2;font:500 10px var(--mono)}
+.metrics-note{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);color:#788c94;font-size:9px;line-height:1.5}
+#graph{display:block;width:100%;height:170px;margin-top:8px}
+.chart-footnote{display:flex;justify-content:space-between;gap:8px;margin-top:4px;color:#81949a;font:8px var(--mono)}
+.control-panel{margin-top:17px;padding:22px 24px 16px;background:linear-gradient(100deg,rgba(21,45,51,.96),rgba(21,34,42,.97))}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;margin-top:6px}
+.slider-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;color:#a8b6b9;font-size:12px}
+.value-readout{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.value-readout output{color:#8ce0d6;font:500 28px var(--mono);letter-spacing:-1.4px}
+.value-readout span{color:#9aafb3;font:10px var(--mono)}
+.slider{appearance:none;-webkit-appearance:none;display:block;width:100%;height:12px;margin:12px 0 0;border-radius:10px;outline:none;cursor:pointer;background:linear-gradient(90deg,#64cfc6 0%,#71d4c9 var(--range-fill),rgba(208,225,226,.16) var(--range-fill),rgba(208,225,226,.16) 100%)}
+.slider.gold{background:linear-gradient(90deg,#d9ac5a 0%,#efc16f var(--range-fill),rgba(208,225,226,.16) var(--range-fill),rgba(208,225,226,.16) 100%)}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:25px;height:25px;border-radius:50%;border:4px solid #e5f0e9;background:#4fbeb7;box-shadow:0 0 0 5px rgba(92,207,198,.16),0 3px 12px rgba(0,0,0,.25)}
+.slider.gold::-webkit-slider-thumb{background:#d9ac5a;box-shadow:0 0 0 5px rgba(239,193,111,.16),0 3px 12px rgba(0,0,0,.25)}
+.slider::-moz-range-thumb{width:17px;height:17px;border-radius:50%;border:4px solid #e5f0e9;background:#4fbeb7}
+.slider.gold::-moz-range-thumb{background:#d9ac5a}
+.range-labels{display:flex;justify-content:space-between;margin-top:10px;color:#85999f;font:9px var(--mono)}
+.control-bottom{display:flex;justify-content:space-between;align-items:center;gap:15px;border-top:1px solid rgba(219,232,234,.09);padding-top:15px;margin-top:17px}
+.playback-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.primary-action,.secondary-action{min-height:34px;border-radius:7px;padding:0 12px;cursor:pointer;font-size:10px}
+.primary-action{display:flex;align-items:center;gap:8px;background:#75d4ca;color:#0c2527;border:1px solid #75d4ca;font-weight:700}
+.secondary-action{background:rgba(222,238,235,.06);border:1px solid rgba(222,238,235,.14);color:#afc0c1}
+.primary-action:hover,.secondary-action:hover,.viewer-toolbar button:hover{filter:brightness(1.08)}
+.speed-control{display:flex;align-items:center;gap:10px;color:#8fa3a8;font-size:9px}
+.speed-control select{min-height:30px;padding:0 9px;border:1px solid rgba(222,238,235,.16);border-radius:6px;background:#172b34;color:#d8e6e1;font:10px var(--mono)}
+.direction-hint{display:flex;align-items:center;gap:8px;margin-top:12px;color:#81989e;font-size:9px}
+.direction-hint b{color:#70d0c6;font-size:14px;font-weight:400}
+:focus-visible{outline:2px solid #9ce8df;outline-offset:3px}
+.science-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.78fr);align-items:start;gap:17px;margin-top:55px}
+.section-heading{margin-bottom:19px}
+.section-heading h2{margin:0;color:#eaf0eb;font:600 25px 'Segoe UI',Arial,sans-serif;letter-spacing:-.75px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.info-section{border:1px solid var(--line);border-radius:10px;background:rgba(20,33,42,.72)}
+.info-section summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;color:#dce6e2;font-size:11px;font-weight:600;list-style:none;cursor:pointer}
+.info-section summary::-webkit-details-marker{display:none}
+.info-section summary span{color:#72cfc6;font:15px var(--mono);transition:transform .18s}
+.info-section[open] summary span{transform:rotate(45deg)}
+.info-content{border-top:1px solid var(--line);padding:13px 15px 15px;color:#9caeb3;font-size:10px;line-height:1.65}
+.info-content p{margin:0 0 9px}
+.info-content p:last-child{margin:0}
+.info-content strong{color:#d7e4df}
+.source-card{padding:19px 19px 17px}
+.source-card h3{margin:7px 0 16px;color:#e8efea;font:600 18px 'Segoe UI',Arial,sans-serif}
+.source-card ol{display:flex;flex-direction:column;gap:14px;margin:0;padding-left:20px}
+.source-card li{padding-left:3px;color:#76d1c9}
+.source-card li a{display:block;color:#c9ded8;font-size:10px;line-height:1.45;text-decoration:none}
+.source-card li a:hover{color:#78d5cb;text-decoration:underline}
+.source-card li span{display:block;margin-top:3px;color:#81959c;font-size:9px}
+.source-caution{margin-top:17px;padding:11px 12px;border-left:2px solid #d4a75d;background:rgba(212,167,93,.07);color:#b5a88d;font-size:9px;line-height:1.55}
+.footer{display:flex;justify-content:space-between;gap:20px;margin-top:42px;padding-top:15px;border-top:1px solid var(--line);color:#627780;font:8px var(--mono);letter-spacing:.65px}
+@media(max-width:1120px){.page-content{padding-left:23px;padding-right:23px}.viewer-shell{height:420px}}
+@media(max-width:900px){.topbar{padding:0 20px}.page-content{padding:30px 18px 22px}.intro-row,.experiment-grid,.science-grid{grid-template-columns:1fr}.intro-row{align-items:start;gap:22px}.analysis-column{display:grid;grid-template-columns:1fr 1fr;align-items:start}.chart-card{grid-column:1/-1}.viewer-shell{height:min(65vw,480px);min-height:350px}.science-grid{margin-top:42px}}
+@media(max-width:600px){.topbar{height:62px;padding:0 14px}.brand-mark{width:40px;height:40px;flex-basis:40px}.brand-name{font-size:10px}.topbar-chip{padding:6px 8px;font-size:9px}.page-content{padding:26px 12px 18px}h1{font-size:38px;letter-spacing:-1.8px}.intro-copy{font-size:12px}.conditions-card{padding:14px}.conditions-grid .big strong{font-size:22px}.viewer-card,.state-card,.metrics-card,.chart-card{padding:14px}.viewer-shell{min-height:300px;height:86vw;max-height:410px}.viewer-toolbar span{display:none}.analysis-column,.sliders,.info-grid{grid-template-columns:1fr}.chart-card{grid-column:auto}.control-panel{padding:17px 14px 14px}.control-bottom{align-items:flex-start;flex-direction:column}.playback-buttons{width:100%}.playback-buttons button{flex:1 1 auto;justify-content:center}.speed-control{width:100%;justify-content:space-between}.footer{flex-direction:column;gap:7px}}
+@media(pointer:coarse){.slider{height:22px;padding:8px 0;background-clip:content-box}.primary-action,.secondary-action{min-height:40px}.switch-label{min-height:34px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <div class="brand-lockup">
+    <div class="brand-mark"><svg viewBox="0 0 621 621" role="img" aria-label="MG Possible Lab"><defs><linearGradient id="gf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="621"><stop offset="0" stop-color="#18e9d9"/><stop offset="1" stop-color="#5f79ea"/></linearGradient><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="0" y1="205" x2="0" y2="397"><stop offset="0" stop-color="#26d2dd"/><stop offset="1" stop-color="#5f79ea"/></linearGradient></defs><path d="M 7.5 310 V 7.5 H 613.5 V 613.5 H 310" fill="none" stroke="url(#gf)" stroke-width="15" stroke-miterlimit="4"/><g fill="none" stroke="url(#gl)" stroke-width="7" stroke-miterlimit="4"><path d="M 156 205 V 395"/><path d="M 156 205 L 221 352 L 287 205"/><path d="M 287 205 V 392 H 175"/><path d="M 471 241 C 460 218 440 205 414 205 C 377 205 354 233 354 285 V 318 C 354 372 380 397 414 397 C 450 397 471 378 471 350 V 307 H 433"/></g></svg></div>
+    <div><div class="brand-name">MG Possible Lab</div><div class="brand-subtitle">Osmose</div></div>
+  </div>
+  <div class="topbar-chip"><i></i>Interaktives Experiment</div>
+</header>
+
+<main class="page-content">
+  <section class="intro-row">
+    <div>
+      <h1>Wenn Wasser<br><em>die Seite wechselt.</em></h1>
+      <p class="intro-copy">Erkunde, wie eine teildurchlässige Membran Wasser hindurchlässt, Zucker aber zurückhält – und warum sich dabei die Wassermengen auf beiden Seiten verschieben, bis die Konzentrationen gleich sind.</p>
+    </div>
+    <aside class="conditions-card" aria-label="Teilchenzahlen">
+      <div class="conditions-heading">TEILCHENZAHL · LIVE</div>
+      <div class="conditions-grid">
+        <div class="big"><span>Wasser links</span><strong id="cwl" aria-live="off">0</strong></div>
+        <div class="big"><span>Wasser rechts</span><strong id="cwr">0</strong></div>
+        <div class="big"><span>Wasser gesamt</span><strong id="cwt">0</strong></div>
+        <div><span>Zucker links</span><strong id="csl">0</strong></div>
+        <div><span>Zucker rechts</span><strong id="csr">0</strong></div>
+        <div><span>Aquaporine</span><strong id="caq">an</strong></div>
+      </div>
+      <div class="conditions-note">Die Summe bleibt konstant: Wasser wechselt nur die Seite, Zucker bleibt, wo er ist.</div>
+    </aside>
+  </section>
+
+  <section class="experiment-grid">
+    <article class="panel viewer-card">
+      <div class="panel-heading"><div><div class="panel-kicker">TEILCHENANSICHT</div><h2>Membran · Wasser und Zucker</h2></div></div>
+      <div class="viewer-shell">
+        <canvas id="sim" role="img" aria-label="Simulation: Wasser- und Zuckerteilchen links und rechts einer Membran mit Wasserkanälen"></canvas>
+        <div class="viewer-toolbar"><button id="reset" type="button">↺ Reset</button><span>Zucker mit den Reglern unten ändern.</span></div>
+        <div class="viewer-badge">Didaktisches Teilchenmodell</div>
+      </div>
+      <div class="legend-row">
+        <span><i class="dot water"></i>Wasser</span>
+        <span><i class="dot sugar"></i>Zucker (passiert die Membran nicht)</span>
+        <span><i class="dot pore"></i>Aquaporin</span>
+        <span><i class="dot lipid"></i>Lipid-Doppelschicht</span>
+      </div>
+      <div class="viewer-options">
+        <label class="switch-label"><input id="aq" type="checkbox" checked> Aquaporine</label>
+        <label class="switch-label"><input id="lb" type="checkbox" checked> Beschriftungen</label>
+      </div>
+    </article>
+
+    <div class="analysis-column">
+      <article class="panel state-card">
+        <div class="panel-kicker">AKTUELLER ZUSTAND</div>
+        <div class="state-title-row"><h2 id="stt">Gleichgewicht</h2><span id="pill" class="status-pill status-cool">AUSGEGLICHEN</span></div>
+        <p id="ste" class="state-explanation"></p>
+        <div class="state-stat"><span>Ausgleichsgrad der Zuckerkonzentration</span><strong id="eq">100 %</strong></div>
+        <div class="track state-track"><span id="eqb" style="width:100%"></span></div>
+        <div class="state-track-labels"><span>großes Gefälle</span><span>Gleichgewicht</span></div>
+      </article>
+
+      <article class="panel metrics-card">
+        <div class="panel-heading compact"><div><div class="panel-kicker">WASSERDURCHTRITTE</div><h2>Letzte 10 Sekunden</h2></div></div>
+        <div class="metric-row"><div class="metric-row-top"><span>Links → rechts</span><strong id="s1">0</strong></div><div class="track"><span id="t1" style="background:#67d4cb"></span></div></div>
+        <div class="metric-row"><div class="metric-row-top"><span>Rechts → links</span><strong id="s2">0</strong></div><div class="track"><span id="t2" style="background:#efc16f"></span></div></div>
+        <div class="metric-row"><div class="metric-row-top"><span>Netto zur Zuckerseite</span><strong id="s3">0</strong></div><div class="track"><span id="t3" style="background:#8ce0d6"></span></div></div>
+        <div class="metric-row"><div class="metric-row-top"><span>durch Aquaporine</span><strong id="s4">0</strong></div><div class="track"><span id="t4" style="background:#55d6d2"></span></div></div>
+        <div class="metric-row"><div class="metric-row-top"><span>durch die Doppelschicht</span><strong id="s5">0</strong></div><div class="track"><span id="t5" style="background:#c7d1d8"></span></div></div>
+        <div class="metrics-note">Die Zähler sind Modellwerte und dienen dem Vergleich der Wege, nicht echten Durchflussraten.</div>
+      </article>
+
+      <article class="panel chart-card">
+        <div class="panel-kicker">KONZENTRATION · ZEIT</div>
+        <div class="panel-heading compact"><h2>Zucker je 100 Wasser</h2></div>
+        <canvas id="graph" role="img" aria-label="Diagramm: Zuckeranteil links und rechts über die Zeit"></canvas>
+        <div class="chart-footnote"><span><i class="dot" style="background:#67d4cb;border-radius:50%"></i> links</span><span><i class="dot" style="background:#efc16f;border-radius:50%"></i> rechts</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel control-panel">
+    <div class="control-topline"><div><div class="panel-kicker">EXPERIMENT STEUERN</div><h2>Zuckerteilchen je Seite</h2></div></div>
+    <div class="sliders">
+      <div>
+        <div class="slider-top"><label for="sl">Zucker links</label><div class="value-readout"><output id="ol">4</output><span>Teilchen</span></div></div>
+        <input id="sl" class="slider" type="range" min="0" max="40" value="4">
+        <div class="range-labels"><span>0 · keiner</span><span>20</span><span>40 · viel</span></div>
+      </div>
+      <div>
+        <div class="slider-top"><label for="sr">Zucker rechts</label><div class="value-readout"><output id="or">20</output><span>Teilchen</span></div></div>
+        <input id="sr" class="slider gold" type="range" min="0" max="40" value="20">
+        <div class="range-labels"><span>0 · keiner</span><span>20</span><span>40 · viel</span></div>
+      </div>
+    </div>
+    <div class="control-bottom">
+      <div class="playback-buttons">
+        <button id="play" type="button" class="primary-action"><span id="pi">❚❚</span><b id="pt">Pause</b></button>
+        <button id="reset2" type="button" class="secondary-action">Neustart</button>
+      </div>
+      <label class="speed-control">Animationsgeschwindigkeit
+        <select id="spd"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </label>
+    </div>
+    <div class="direction-hint"><b>↗</b>Ändere die Zuckermenge einer Seite und beobachte, wohin das Wasser netto wandert.</div>
+  </section>
+
+  <section class="science-grid">
+    <div>
+      <div class="section-heading"><div class="eyebrow"><span>02</span>HINTERGRUNDWISSEN</div><h2>Was passiert bei der Osmose?</h2></div>
+      <div class="info-grid">
+        <details class="info-section"><summary>Was ist Osmose?<span>+</span></summary><div class="info-content"><p><strong>Osmose</strong> ist die Wanderung von Wasser durch eine teildurchlässige Membran. Wasser passiert sie, gelöste Teilchen wie Zucker nicht.</p><p>Netto wandert das Wasser zur Seite mit der höheren Konzentration gelöster Teilchen.</p></div></details>
+        <details class="info-section"><summary>Warum wandert das Wasser?<span>+</span></summary><div class="info-content"><p>Treibende Größe ist der Unterschied im <strong>Wasserpotenzial</strong>. Die Seite mit mehr gelösten Teilchen hat das niedrigere Wasserpotenzial.</p><p>Die Vorstellung „Zucker verdünnt das Wasser“ ist eine Vereinfachung. Im Modell ist der Nettofluss proportional zum Unterschied im Zuckeranteil beider Seiten und endet, sobald beide Seiten gleich viel Zucker je 100 Wasser haben.</p></div></details>
+        <details class="info-section"><summary>Welche Rolle haben Aquaporine?<span>+</span></summary><div class="info-content"><p>Aquaporine sind Kanalproteine, durch die Wasser sehr schnell, aber ohne gelöste Teilchen die Membran quert.</p><p>Schalte sie aus: Das Wasser kommt dann nur noch langsam durch die Lipid-Doppelschicht, und der Ausgleich dauert deutlich länger.</p></div></details>
+        <details class="info-section"><summary>Was zeigt das Modell – und was nicht?<span>+</span></summary><div class="info-content"><p>Gezeigt werden wenige Teilchen, überhöhter Zucker und langsame Kanäle. Die Teilchenbewegung ist zufällig, der Nettofluss folgt einer festen Formel – keine Molekulardynamik. Zusätzlich tauschen Wassermoleküle paarweise die Seite, damit sich die Zahlen bei gleichem Zucker nicht zufällig verschieben.</p><p>Die Seitenwände sind frei beweglich, es baut sich kein Druck auf. In einer echten Zelle oder einem U-Rohr kann Druck den Fluss früher stoppen.</p></div></details>
+      </div>
+    </div>
+    <aside class="panel source-card">
+      <div class="eyebrow">WISSENSCHAFTLICHE BASIS</div>
+      <h3>Quellen &amp; Referenzen</h3>
+      <ol>
+        <li><a href="https://doi.org/10.1126/science.256.5055.385" target="_blank" rel="noopener">Water channels in Xenopus oocytes expressing red cell CHIP28 protein<span>Preston et al. · Science 256, 1992</span></a></li>
+        <li><a href="https://doi.org/10.1016/j.tplants.2012.12.001" target="_blank" rel="noopener">Osmosis is not driven by water dilution<span>Kramer &amp; Myers · Trends in Plant Science 18, 2013</span></a></li>
+        <li><a href="https://www.nobelprize.org/prizes/chemistry/2003/advanced-information/" target="_blank" rel="noopener">Nobelpreis Chemie 2003 – wissenschaftlicher Hintergrund<span>Königlich Schwedische Akademie der Wissenschaften</span></a></li>
+      </ol>
+      <div class="source-caution">Teilchenzahlen, Zuckermenge und Kanalgeschwindigkeit sind didaktisch gewählt und nicht maßstabsgetreu.</div>
+    </aside>
+  </section>
+
+  <footer class="footer"><span>MG POSSIBLE LAB</span><span>OSMOSE · LEHRMODELL</span></footer>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('sim'),cx=cv.getContext('2d'),gc=$('graph'),gx=gc.getContext('2d'),aq=$('aq'),lb=$('lb');
+const MONO='"Cascadia Code",ui-monospace,Menlo,Consolas,monospace';
+const TH=9,PORES=4,GAP=14,NMAX=190,MINW=12,LP=18,BIL=.12,PAX=.3,PBX=.015,ACB=.05,rnd=(a,b)=>a+Math.random()*(b-a);
+let W=0,H=0,M=0,PY=[],P=[],t=0,acc=0,run=true,speed=1,log=[],hist=[],lastS=0,wl=0,wr=0,pend=[0,0],netAcc=0;
+
+function fit(){
+  for(const [c,x] of [[cv,cx],[gc,gx]]){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0)}
+  const r=cv.getBoundingClientRect();W=r.width;H=r.height;M=W/2;
+  PY=Array.from({length:PORES},(_,i)=>H*(i+.5)/PORES);
+  for(const p of P)p.y=Math.min(Math.max(p.y,6),H-6);
+}
+function cnt(){const c=[[0,0],[0,0]];for(const p of P)c[p.side][p.t=='w'?0:1]++;return c}
+function spawn(side,type){
+  const r=type=='w'?3.2:6,x0=side?M+TH+r:M-Math.max(wl,40)+r,x1=side?M+Math.max(wr,40)-r:M-TH-r;
+  P.push({side,t:type,x:rnd(x0,x1),y:rnd(r,H-r),a:rnd(0,6.28),glow:0});
+}
+function setSugar(side,n){
+  let have=P.filter(p=>p.side==side&&p.t=='s').length;
+  while(have<n){spawn(side,'s');have++}
+  while(have>n){const i=P.findIndex(p=>p.side==side&&p.t=='s');P.splice(i,1);have--}
+}
+function init(){
+  P=[];log=[];hist=[];t=0;lastS=0;acc=0;pend=[0,0];netAcc=0;
+  wl=wr=(M-24)*.6;
+  for(let i=0;i<100;i++){spawn(0,'w');spawn(1,'w')}
+  setSugar(0,+$('sl').value);setSugar(1,+$('sr').value);
+  stats();
+}
+function cross(p,r,c){
+  let ok=false,via=0;
+  if(p.t=='w'){
+    const s=p.side,pore=aq.checked&&PY.some(y=>Math.abs(p.y-y)<GAP-1);
+    via=pore?1:0;
+    if(pend[s]>0){                       /* geschuldeter Durchtritt (Nettofluss oder Rückgabe) */
+      if(c[s][0]<=MINW)pend[s]=0;
+      else if(Math.random()<(pore?1:ACB)){ok=true;pend[s]--}
+    }else if(c[s][0]>MINW&&Math.random()<(pore?PAX:PBX)){ok=true;pend[1-s]++}  /* Austausch: Gegenstück folgt */
+  }
+  if(ok){
+    log.push({t,d:p.side,v:via});p.side^=1;p.glow=45;
+    p.x=p.side?M+TH+r+.5:M-TH-r-.5;p.a=p.side?rnd(-1,1):Math.PI+rnd(-1,1);
+  }else{p.x=p.side?M+TH+r:M-TH-r;p.a=Math.PI-p.a}
+}
+function step(){
+  const c=cnt();
+  /* Nettofluss J (Wasser/s, + = links→rechts) ~ Unterschied des Zuckeranteils; geschuldete Durchtritte zählen schon als erledigt */
+  const eL=c[0][0]-pend[0]+pend[1],eR=c[1][0]-pend[1]+pend[0];
+  let J=LP*(aq.checked?1:BIL)*(c[1][1]/((eR+c[1][1])||1)-c[0][1]/((eL+c[0][1])||1));
+  if((J>0&&eL<=MINW)||(J<0&&eR<=MINW))J=0;
+  netAcc+=J/60;
+  if(netAcc>=1){pend[0]++;netAcc--}else if(netAcc<=-1){pend[1]++;netAcc++}
+  const tg=[0,1].map(i=>(M-24)*Math.min(1,(c[i][0]+c[i][1])/NMAX));
+  wl+=(tg[0]-wl)*.04;wr+=(tg[1]-wr)*.04;
+  for(const p of P){
+    const w=p.t=='w',r=w?3.2:6,v=w?1.8:.9;
+    p.a+=rnd(-.45,.45);p.x+=Math.cos(p.a)*v;p.y+=Math.sin(p.a)*v;
+    if(p.y<r){p.y=r;p.a=-p.a}else if(p.y>H-r){p.y=H-r;p.a=-p.a}
+    if(p.side==0){
+      if(p.x-r<M-wl){p.x=M-wl+r;p.a=Math.PI-p.a}
+      if(p.x+r>M-TH)cross(p,r,c);
+    }else{
+      if(p.x+r>M+wr){p.x=M+wr-r;p.a=Math.PI-p.a}
+      if(p.x-r<M+TH)cross(p,r,c);
+    }
+    if(p.glow>0)p.glow--;
+  }
+  t+=1/60;
+  if(t-lastS>=.5){lastS=t;const d=cnt();hist.push({t,l:d[0][0]?100*d[0][1]/d[0][0]:0,r:d[1][0]?100*d[1][1]/d[1][0]:0});if(hist.length>600)hist.shift()}
+}
+function stats(){
+  const c=cnt();
+  $('cwl').textContent=c[0][0];$('cwr').textContent=c[1][0];$('cwt').textContent=c[0][0]+c[1][0];
+  $('csl').textContent=c[0][1];$('csr').textContent=c[1][1];$('caq').textContent=aq.checked?'an':'aus';
+  while(log.length&&log[0].t<t-10)log.shift();
+  let lr=0,rl=0,a=0;for(const e of log){e.d?rl++:lr++;a+=e.v}
+  const cl=c[0][1]/(c[0][0]||1),cr=c[1][1]/(c[1][0]||1),net=(cr>=cl)?lr-rl:rl-lr,b=log.length-a;
+  const vals=[lr,rl,Math.abs(net),a,b],mx=Math.max(1,...vals);
+  [lr,rl,net,a,b].forEach((v,i)=>{$('s'+(i+1)).textContent=v;$('t'+(i+1)).style.width=(100*vals[i]/mx)+'%'});
+  const m=Math.max(cl,cr),eq=m<1e-6?1:1-Math.abs(cl-cr)/m,pill=$('pill');
+  $('eq').textContent=Math.round(eq*100)+' %';$('eqb').style.width=(eq*100)+'%';
+  if(eq>=.97){$('stt').textContent='Gleichgewicht';pill.textContent='AUSGEGLICHEN';pill.className='status-pill status-cool';
+    $('ste').textContent=m<1e-6?'Auf beiden Seiten ist kein Zucker. Wasser wechselt zufällig hin und her, ohne Nettobewegung.':'Beide Seiten haben gleich viel Zucker je 100 Wasser. Es wechselt weiter Wasser, aber in beide Richtungen gleich viel – kein Nettofluss.'}
+  else{$('stt').textContent=eq>=.6?'Ausgleich läuft':'Großes Gefälle';pill.textContent=eq>=.6?'NETTOFLUSS':'STARKER NETTOFLUSS';pill.className='status-pill '+(eq>=.6?'status-mid':'status-warm');
+    $('ste').textContent='Netto wandert Wasser nach '+(cr>cl?'rechts':'links')+', zur Seite mit mehr Zucker. Die Wassermengen verschieben sich, bis beide Konzentrationen gleich sind.'}
+}
+function draw(){
+  cx.clearRect(0,0,W,H);const c=cnt();
+  [0,1].forEach(i=>{
+    const x0=i?M+TH:M-wl,x1=i?M+wr:M-TH,fr=c[i][1]/((c[i][0]+c[i][1])||1);
+    cx.fillStyle='rgba(114,191,255,.09)';cx.fillRect(x0,0,x1-x0,H);
+    cx.fillStyle='rgba(239,193,111,'+Math.min(.26,fr*1.3)+')';cx.fillRect(x0,0,x1-x0,H);
+  });
+  cx.fillStyle='#3b525c';cx.fillRect(M-wl-8,0,8,H);cx.fillRect(M+wr,0,8,H);
+  cx.fillStyle='#5e7882';cx.fillRect(M-wl-14,H/2-22,6,44);cx.fillRect(M+wr+8,H/2-22,6,44);
+  for(let y=5;y<H;y+=9){
+    if(aq.checked&&PY.some(q=>Math.abs(y-q)<GAP+4))continue;
+    for(const s of[-1,1]){
+      const hx=M+s*5.8;cx.strokeStyle='#7f929b';cx.lineWidth=1.4;cx.beginPath();
+      cx.moveTo(hx,y-1.6);cx.lineTo(M+s*.6,y-1.6);cx.moveTo(hx,y+1.6);cx.lineTo(M+s*.6,y+1.6);cx.stroke();
+      cx.fillStyle='#c7d1d8';cx.beginPath();cx.arc(hx,y,3.4,0,7);cx.fill();
+    }
+  }
+  if(aq.checked)for(const q of PY){
+    cx.fillStyle='#55d6d2';cx.fillRect(M-12,q-GAP-26,24,26);cx.fillRect(M-12,q+GAP,24,26);
+    cx.fillStyle='#2f9f9a';cx.fillRect(M-12,q-GAP-26,5,26);cx.fillRect(M-12,q+GAP,5,26);
+    cx.fillStyle='rgba(103,212,203,.2)';cx.fillRect(M-9,q-GAP,18,2*GAP);
+  }
+  for(const p of P){
+    if(p.t=='w'){
+      cx.fillStyle='#72bfff';cx.beginPath();cx.arc(p.x,p.y,3.2,0,7);cx.fill();
+      if(p.glow>0){cx.strokeStyle='rgba(200,236,255,'+p.glow/45+')';cx.lineWidth=2;cx.beginPath();cx.arc(p.x,p.y,3.2+(45-p.glow)*.18,0,7);cx.stroke()}
+    }else{
+      cx.fillStyle='#efc16f';cx.beginPath();cx.arc(p.x-2.6,p.y,4.4,0,7);cx.arc(p.x+2.6,p.y,4.4,0,7);cx.fill();
+      cx.fillStyle='rgba(255,240,205,.55)';cx.beginPath();cx.arc(p.x-3.4,p.y-1.4,1.5,0,7);cx.fill();
+    }
+  }
+  if(lb.checked){
+    cx.font='500 11px '+MONO;cx.textBaseline='top';cx.fillStyle='#c9ded8';
+    cx.textAlign='left';cx.fillText('LINKS · '+c[0][0]+' Wasser · '+c[0][1]+' Zucker',M-wl+8,10);
+    cx.textAlign='right';cx.fillText('RECHTS · '+c[1][0]+' Wasser · '+c[1][1]+' Zucker',M+wr-8,10);
+    cx.textAlign='center';cx.fillStyle='#c7d1d8';cx.fillText('Lipid-Doppelschicht',M,H-56);
+    if(aq.checked){cx.fillStyle='#67d4cb';cx.fillText('Aquaporin',M,PY[0]-GAP-44)}
+  }
+}
+function graph(){
+  const r=gc.getBoundingClientRect(),w=r.width,h=r.height,L=30,B=22,T=10;
+  gx.clearRect(0,0,w,h);
+  const tmax=Math.max(60,t),ymax=Math.max(10,...hist.flatMap(e=>[e.l,e.r]))*1.1;
+  gx.strokeStyle='rgba(206,223,226,.1)';gx.fillStyle='#82949b';gx.font='9px '+MONO;gx.lineWidth=1;gx.setLineDash([3,4]);
+  for(let i=0;i<=4;i++){const y=T+(h-T-B)*i/4;gx.beginPath();gx.moveTo(L,y);gx.lineTo(w-6,y);gx.stroke();gx.textAlign='right';gx.textBaseline='middle';gx.fillText(Math.round(ymax*(1-i/4)),L-5,y)}
+  gx.setLineDash([]);gx.textAlign='center';gx.textBaseline='top';gx.fillText('Zeit (s)',w/2,h-12);gx.fillText(Math.round(tmax),w-14,h-B+3);gx.fillText('0',L,h-B+3);
+  for(const [k,col] of [['l','#67d4cb'],['r','#efc16f']]){
+    gx.strokeStyle=col;gx.lineWidth=2.4;gx.lineJoin='round';gx.beginPath();
+    hist.forEach((e,i)=>{const x=L+(w-L-6)*e.t/tmax,y=T+(h-T-B)*(1-e[k]/ymax);i?gx.lineTo(x,y):gx.moveTo(x,y)});gx.stroke();
+  }
+}
+let sc=0;
+function loop(){
+  if(run){acc+=speed;while(acc>=1){step();acc--}}
+  draw();if(++sc%6==0){stats();graph()}
+  requestAnimationFrame(loop);
+}
+function fill(el){el.style.setProperty('--range-fill',(100*el.value/el.max)+'%')}
+$('sl').oninput=e=>{$('ol').textContent=e.target.value;fill(e.target);setSugar(0,+e.target.value);stats()};
+$('sr').oninput=e=>{$('or').textContent=e.target.value;fill(e.target);setSugar(1,+e.target.value);stats()};
+$('play').onclick=()=>{run=!run;$('pt').textContent=run?'Pause':'Start';$('pi').textContent=run?'❚❚':'▶'};
+$('reset').onclick=$('reset2').onclick=init;
+$('spd').onchange=e=>speed=+e.target.value;
+aq.onchange=stats;
+addEventListener('resize',()=>{fit();const c=cnt();wl=(M-24)*Math.min(1,(c[0][0]+c[0][1])/NMAX);wr=(M-24)*Math.min(1,(c[1][0]+c[1][1])/NMAX)});
+fill($('sl'));fill($('sr'));fit();init();loop();
+</script>
+</body>
+</html>
